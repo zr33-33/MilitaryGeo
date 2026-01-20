@@ -65,35 +65,21 @@ export default function MilitaryOSMLayer() {
     setLoading(true);
     setData(null);
 
-    const query = `
-      [out:json][timeout:60];
-      area["ISO3166-1"="FR"]->.a;
-      (
-        way["military"="${type}"](area.a);
-        relation["military"="${type}"](area.a);
-      );
-      out geom;
-    `;
-
-    const requestUrl =
-      "https://overpass.kumi.systems/api/interpreter?data=" +
-      encodeURIComponent(query);
-
+    const url = `/data/${type}.json`;
+    
     try {
-      // const res = ... TODO Wykorzystaj axios w celu obsługi requestUrl
-      const res = await axios.get(requestUrl);
+      const result = await fetch(url)
 
-      // TODO: Zbadaj strukturę danych res.data w konsoli
-      console.log(res.data);
+    if (!result.ok) {
+      console.error("File not found.", url);
+      setLoading(false);
+      return;
+    }
 
-      // const geojson = ... Wykorzystaj bibliotekę osmtogeojson
-      const geojson = osmtogeojson(res.data);
-
-      // TODO setData(geojson);
-      setData(geojson as GeoJSONData);
-    } catch (e) {
-      console.error("Błąd Overpass:", e);
-      // TODO: Dodaj setData(null) i komunikat błędu w UI
+      const geojson = await result.json()
+      setData(geojson);
+    } catch (error) {
+      console.error("File read error", error);
     } finally {
       setLoading(false);
     }
